@@ -98,5 +98,26 @@ draw.text((87, 216), "Know your", fill="#f2f2ee", font=ImageFont.load_default(83
 draw.text((87, 316), "connection.", fill="#f2f2ee", font=ImageFont.load_default(83))
 draw.text((93, 470), "Speed tests and network diagnostics", fill="#aaaaa7", font=ImageFont.load_default(28))
 social.save(SOURCE / "og-image.png")
-social.save(SOURCE / "github-social-preview.png")
 social.save(PUBLIC / "og-image.png")
+
+preview = Image.new("RGB", (1280, 640), "#080808")
+draw = ImageDraw.Draw(preview)
+mark(preview, 61, 87, 63)
+draw.text((142, 100), "Zyphrate", fill="#f2f2ee", font=ImageFont.load_default(33))
+
+headline = ImageFont.load_default(72)
+draw.text((60, 213), "Know your", fill="#f2f2ee", font=headline)
+draw.text((60, 290), "connection.", fill="#d6e682", font=headline)
+draw.text((64, 421), "Speed tests and network diagnostics", fill="#aaaaa7", font=ImageFont.load_default(25))
+
+with Image.open(ROOT / "docs/screenshots/speed-test.png") as screenshot:
+    # Frame the measured result and test configuration at social-card scale.
+    screen = screenshot.convert("RGB").crop((250, 92, 1419, 846))
+screen.thumbnail((668, 456), Image.Resampling.LANCZOS)
+x, y = 548, (preview.height - screen.height) // 2
+shape = (x - 5, y - 5, x + screen.width + 4, y + screen.height + 4)
+draw.rounded_rectangle(shape, radius=15, fill="#151515", outline="#383833", width=2)
+mask = Image.new("L", screen.size)
+ImageDraw.Draw(mask).rounded_rectangle((0, 0, screen.width - 1, screen.height - 1), radius=11, fill=255)
+preview.paste(screen, (x, y), mask)
+preview.save(SOURCE / "github-social-preview.png", optimize=True)
