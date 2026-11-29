@@ -62,13 +62,13 @@ function Dial({ speed, phase }: { speed: number; phase: Phase }) {
       <svg viewBox="0 0 360 283" aria-hidden="true">
         <defs>
           <linearGradient id="dial-gradient">
-            <stop stopColor="#00d9e8" />
-            <stop offset="1" stopColor="#8c79ff" />
+            <stop stopColor="var(--cyan)" />
+            <stop offset="1" stopColor="var(--violet)" />
           </linearGradient>
           <linearGradient id="track-gradient">
-            <stop stopColor="#266d83" />
-            <stop offset=".48" stopColor="#244152" />
-            <stop offset="1" stopColor="#5e4ca0" />
+            <stop stopColor="var(--dial-tick)" />
+            <stop offset=".48" stopColor="var(--line)" />
+            <stop offset="1" stopColor="var(--dial-tick)" />
           </linearGradient>
         </defs>
         <path

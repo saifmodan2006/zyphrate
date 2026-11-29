@@ -1,72 +1,73 @@
 @import 'tailwindcss';
 :root {
   color-scheme: dark;
-  --bg: #080d19;
-  --surface: #101727;
-  --elevated: #151d30;
-  --panel: #0e1524;
-  --sidebar: #0b111e;
-  --text: #f5f7ff;
-  --muted: #a0aec4;
-  --dim: #8494ae;
-  --line: #253047;
-  --soft: #1b263a;
-  --cyan: #37dce8;
-  --violet: #a291ff;
-  --blue: #65caff;
-  --amber: #f7b961;
-  --green: #5ce5a0;
-  --red: #ff8b91;
-  --primary: #635bff;
-  --button: #6559ec;
-  --dial-tick: #60708b;
-  --active: #182644;
+  --bg: #080808;
+  --surface: #151515;
+  --elevated: #1d1d1c;
+  --panel: #121212;
+  --sidebar: #0d0d0d;
+  --text: #f2f2ee;
+  --muted: #aaaaa7;
+  --dim: #9b9b97;
+  --line: #333330;
+  --soft: #252523;
+  --cyan: #d6e682;
+  --violet: #a9bde1;
+  --blue: #b6c7d4;
+  --amber: #eac687;
+  --green: #9dd7ab;
+  --red: #f79393;
+  --button: #d6e682;
+  --button-ink: #15190b;
+  --dial-tick: #757570;
+  --active: #24271b;
 }
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: #f0f4fa;
-  --surface: #fff;
-  --elevated: #e9eff8;
-  --panel: #fff;
-  --sidebar: #fbfcff;
-  --text: #141e35;
-  --muted: #455875;
-  --dim: #536584;
-  --line: #c9d4e5;
-  --soft: #dde5f0;
-  --cyan: #006c78;
-  --violet: #5742b7;
-  --blue: #166a9f;
-  --amber: #875010;
-  --green: #14623f;
-  --red: #9b2934;
-  --button: #4b42cc;
-  --dial-tick: #7a8aa6;
-  --active: #e4eafa;
+  --bg: #f4f4f0;
+  --surface: #ffffff;
+  --elevated: #efefeb;
+  --panel: #ffffff;
+  --sidebar: #f9f9f6;
+  --text: #191a16;
+  --muted: #4f5049;
+  --dim: #5a5b52;
+  --line: #cdcec5;
+  --soft: #e1e2d8;
+  --cyan: #485b12;
+  --violet: #435d92;
+  --blue: #365c72;
+  --amber: #794715;
+  --green: #286140;
+  --red: #982e32;
+  --button: #495c16;
+  --button-ink: #ffffff;
+  --dial-tick: #767870;
+  --active: #e8ebdb;
 }
 @media (prefers-color-scheme: light) {
-  :root[data-theme='system'],
-  :root:not([data-theme]) {
+  :root[data-theme='system'] {
     color-scheme: light;
-    --bg: #f0f4fa;
-    --surface: #fff;
-    --elevated: #e9eff8;
-    --panel: #fff;
-    --sidebar: #fbfcff;
-    --text: #141e35;
-    --muted: #455875;
-    --dim: #536584;
-    --line: #c9d4e5;
-    --soft: #dde5f0;
-    --cyan: #006c78;
-    --violet: #5742b7;
-    --blue: #166a9f;
-    --amber: #875010;
-    --green: #14623f;
-    --red: #9b2934;
-    --button: #4b42cc;
-    --dial-tick: #7a8aa6;
-    --active: #e4eafa;
+    --bg: #f4f4f0;
+    --surface: #ffffff;
+    --elevated: #efefeb;
+    --panel: #ffffff;
+    --sidebar: #f9f9f6;
+    --text: #191a16;
+    --muted: #4f5049;
+    --dim: #5a5b52;
+    --line: #cdcec5;
+    --soft: #e1e2d8;
+    --cyan: #485b12;
+    --violet: #435d92;
+    --blue: #365c72;
+    --amber: #794715;
+    --green: #286140;
+    --red: #982e32;
+    --button: #495c16;
+    --button-ink: #ffffff;
+    --dial-tick: #767870;
+    --active: #e8ebdb;
   }
 }
 * {
@@ -154,10 +155,7 @@ small {
   display: grid;
   grid-template-columns: 234px minmax(0, 1fr);
   min-height: 100vh;
-  background:
-    radial-gradient(ellipse at 86% 0%, color-mix(in srgb, var(--blue) 12%, transparent), transparent 36rem),
-    radial-gradient(ellipse at 20% 12%, color-mix(in srgb, var(--violet) 11%, transparent), transparent 42rem),
-    var(--bg);
+  background: var(--bg);
 }
 .app-shell.condensed {
   grid-template-columns: 76px minmax(0, 1fr);
@@ -396,8 +394,7 @@ kbd {
 }
 .primary {
   background: var(--button);
-  color: #fff;
-  box-shadow: 0 3px 14px #4942cd29;
+  color: var(--button-ink);
 }
 .primary:hover {
   background: color-mix(in srgb, var(--button), #fff 10%);
@@ -419,7 +416,7 @@ kbd {
     color-mix(in srgb, var(--panel) 93%, transparent);
   border: 1px solid var(--line);
   border-radius: 17px;
-  box-shadow: 0 12px 29px #05091817, inset 0 1px 0 color-mix(in srgb, var(--text) 6%, transparent);
+  box-shadow: 0 12px 29px #00000014, inset 0 1px 0 color-mix(in srgb, var(--text) 6%, transparent);
   min-width: 0;
 }
 .measurement {
@@ -763,7 +760,7 @@ footer nav {
   padding: 12px;
 }
 .palette::backdrop {
-  background: #030716a8;
+  background: #000000a8;
 }
 .palette-search {
   display: flex;

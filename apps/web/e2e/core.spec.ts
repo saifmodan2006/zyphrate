@@ -5,16 +5,18 @@ test('the landing page presents the platform before opening the speed test', asy
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
   await page.goto('/');
   await expect(
-    page.getByRole('heading', { name: 'Your internet. Understood.' }),
+    page.getByRole('heading', { name: 'Know your connection.' }),
   ).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Start Test', exact: true }),
   ).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await expect(page.locator('.landing-art')).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.landing')).toHaveCSS('background-color', 'rgb(8, 8, 8)');
+  await expect(page.getByText('Example result', { exact: true })).toBeVisible();
   const accessibility = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .analyze();
@@ -98,7 +100,8 @@ test('the speed test works at supported widths and passes automated accessibilit
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .analyze();
   expect(result.violations).toEqual([]);
-  await page.emulateMedia({ colorScheme: 'light' });
+  await page.getByRole('button', { name: 'Cycle color theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   const light = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .analyze();

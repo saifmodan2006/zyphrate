@@ -11,7 +11,7 @@
       "package": "org.zyphrate.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive.png",
-        "backgroundColor": "#080d19"
+        "backgroundColor": "#080808"
       }
     },
     "ios": { "bundleIdentifier": "org.zyphrate.app", "supportsTablet": true }

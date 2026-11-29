@@ -625,7 +625,7 @@ export function Heatmap() {
                 cy={point.y}
                 r="1.6"
                 fill={color(point.signal)}
-                stroke="#101727"
+                stroke="var(--surface)"
                 strokeWidth=".5"
               >
                 <title>{point.signal} dBm</title>

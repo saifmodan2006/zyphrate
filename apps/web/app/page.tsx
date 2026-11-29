@@ -26,6 +26,8 @@ const questions = [
   ['Can a browser test measure packet loss?', 'Browser HTTP requests cannot distinguish packet loss from retransmission and other transport behavior. Zyphrate’s browser test leaves packet loss unavailable.'],
 ];
 
+const sampleDownload = [28, 42, 65, 92, 126, 139, 157, 150, 166, 172, 161, 177, 183, 168, 181, 177, 185, 176];
+
 function TestLink() {
   return (
     <Link className="landing-button" href="/speed-test">
@@ -62,7 +64,7 @@ export default function Home() {
         <section className="landing-hero" aria-labelledby="landing-title">
           <div className="landing-hero-copy">
             <p className="landing-kicker"><Activity size={16} aria-hidden="true" /> Network intelligence</p>
-            <h1 id="landing-title">Your internet.<br /><em>Understood.</em></h1>
+            <h1 id="landing-title">Know your<br />connection.</h1>
             <p className="landing-intro">
               Measure your speed, find out what might be slowing you down, and see how your connection changes over time.
             </p>
@@ -74,18 +76,27 @@ export default function Home() {
             </div>
             <p className="landing-guest"><ShieldCheck size={16} aria-hidden="true" /> Free to test. No account required.</p>
           </div>
-          <div className="landing-art" aria-hidden="true">
-            <Image className="landing-orbit" src="/brand/network-orbit.webp" width={1200} height={800}
-              sizes="(max-width: 720px) 92vw, (max-width: 1200px) 48vw, 620px" alt="" preload />
-            <div className="signal-chip signal-chip-down">
-              <span className="signal-chip-icon"><ArrowDownLeft size={20} /></span>
-              <span><strong>Download</strong><small>Transfer speed</small></span>
+          <figure className="landing-art">
+            <figcaption>
+              <span><Activity size={17} aria-hidden="true" /> Download test</span>
+              <span>Example result</span>
+            </figcaption>
+            <div className="trace-reading">
+              <ArrowDownLeft size={24} aria-hidden="true" />
+              <strong>{sampleDownload.at(-1)}</strong> <span>Mbps</span>
             </div>
-            <div className="signal-chip signal-chip-latency">
-              <span className="signal-chip-icon"><Activity size={20} /></span>
-              <span><strong>Latency</strong><small>Response time</small></span>
+            <div className="trace-chart" aria-hidden="true">
+              <div className="trace-axis"><span>200</span><span>150</span><span>100</span><span>50</span><span>0</span></div>
+              <div className="trace-plot">
+                <div className="trace-bars">
+                  {sampleDownload.map((speed, index) => (
+                    <span key={index} style={{ height: `${speed / 2}%` }} />
+                  ))}
+                </div>
+                <div className="trace-time"><span>0s</span><span>2s</span><span>4s</span><span>6s</span><span>8s</span></div>
+              </div>
             </div>
-          </div>
+          </figure>
         </section>
 
         <div className="landing-capabilities" aria-label="Available measurements and features">

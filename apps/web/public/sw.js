@@ -1,4 +1,4 @@
-const CACHE = 'zyphrate-shell-v2';
+const CACHE = 'zyphrate-shell-v3';
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE).then((cache) => cache.add('/offline.html')),

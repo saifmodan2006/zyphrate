@@ -309,8 +309,8 @@ function subscribeTheme(listener: () => void) {
 export function SettingsView() {
   const theme = useSyncExternalStore(
     subscribeTheme,
-    () => document.documentElement.dataset.theme || 'system',
-    () => 'system',
+    () => document.documentElement.dataset.theme || 'dark',
+    () => 'dark',
   );
   const [message, setMessage] = useState('');
   const [confirm, setConfirm] = useState(false);

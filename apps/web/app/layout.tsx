@@ -15,14 +15,14 @@ export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
   icons: { icon: '/brand/favicon.svg', apple: '/brand/apple-touch-icon.png' },
   openGraph: {
-    title: 'Zyphrate — Your Internet. Understood.',
+    title: 'Zyphrate — Know your connection',
     images: ['/brand/og-image.png'],
   },
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000',
   ),
 };
-export const viewport: Viewport = { themeColor: '#080d19' };
+export const viewport: Viewport = { themeColor: '#080808' };
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {

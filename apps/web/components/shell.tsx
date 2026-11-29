@@ -111,7 +111,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     };
   }, []);
   function theme() {
-    const current = document.documentElement.dataset.theme || 'system';
+    const current = document.documentElement.dataset.theme || 'dark';
     const next =
       current === 'system' ? 'dark' : current === 'dark' ? 'light' : 'system';
     document.documentElement.dataset.theme = next;

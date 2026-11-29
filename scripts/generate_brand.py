@@ -78,25 +78,25 @@ for root in (SOURCE, PUBLIC):
 copyfile(SOURCE / "ios-icon.png", MOBILE / "icon.png")
 icon(512, 100).save(MOBILE / "adaptive.png")
 
-social = Image.new("RGB", (1200, 630), "#080d19")
+social = Image.new("RGB", (1200, 630), "#080808")
 draw = ImageDraw.Draw(social)
-draw.rounded_rectangle((42, 42, 1157, 587), radius=26, fill="#101727", outline="#253047", width=2)
+draw.rounded_rectangle((42, 42, 1157, 587), radius=26, fill="#121212", outline="#333330", width=2)
 for x in range(750, 1130, 36):
-    draw.line((x, 75, x, 550), fill="#1b2941")
+    draw.line((x, 75, x, 550), fill="#252523")
 for y in range(76, 550, 36):
-    draw.line((746, y, 1120, y), fill="#1b2941")
+    draw.line((746, y, 1120, y), fill="#252523")
 for points, color in [
-    ([(710, 215), (822, 215), (883, 154), (955, 154), (1020, 218), (1125, 218)], "#37dce8"),
-    ([(700, 365), (784, 365), (855, 436), (969, 436), (1030, 375), (1125, 375)], "#9e8bff"),
+    ([(710, 215), (822, 215), (883, 154), (955, 154), (1020, 218), (1125, 218)], "#d6e682"),
+    ([(700, 365), (784, 365), (855, 436), (969, 436), (1030, 375), (1125, 375)], "#a9bde1"),
 ]:
     draw.line(points, fill=color, width=4)
     for x, y in points[2:5]:
         draw.ellipse((x - 6, y - 6, x + 6, y + 6), fill=color)
 mark(social, 92, 86, 70)
-draw.text((179, 98), "Zyphrate", fill="#f5f7ff", font=ImageFont.load_default(42))
-draw.text((87, 216), "Your Internet.", fill="#f5f7ff", font=ImageFont.load_default(83))
-draw.text((87, 316), "Understood.", fill="#37dce8", font=ImageFont.load_default(83))
-draw.text((93, 470), "Beyond Speed. Into Intelligence.", fill="#a0aec4", font=ImageFont.load_default(28))
+draw.text((179, 98), "Zyphrate", fill="#f2f2ee", font=ImageFont.load_default(42))
+draw.text((87, 216), "Know your", fill="#f2f2ee", font=ImageFont.load_default(83))
+draw.text((87, 316), "connection.", fill="#f2f2ee", font=ImageFont.load_default(83))
+draw.text((93, 470), "Speed tests and network diagnostics", fill="#aaaaa7", font=ImageFont.load_default(28))
 social.save(SOURCE / "og-image.png")
 social.save(SOURCE / "github-social-preview.png")
 social.save(PUBLIC / "og-image.png")

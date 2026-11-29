@@ -12,12 +12,14 @@ The Hobby preview uses the Data Saver profile with an 8 MiB cap per test and a r
 
 After deployment, configure the Supabase Auth site URL and the exact /login redirect. Check /_health and /measure/ready, run a guest test, verify that the result is saved, then sign in with test users and check cloud history and data isolation.
 
+The startup script opens the public port only after the web page, measurement node, and API/database readiness probes pass. A process that exits during startup stops the container early. If readiness times out, the startup log names the service still pending.
+
 ## Verified deployment
 
 Render deployed commit `dc5baa8` on November 29, 2026. Its HTTPS readiness endpoint reached the live Supabase database. A browser Data Saver run completed at 30.3 Mbps download, 11.6 Mbps upload and 126.9 ms idle HTTP round-trip latency. The browser saved the result with limited confidence.
 
 Two temporary, confirmed Supabase users exercised password sign-in and cloud history through the public API. A real measurement saved and read successfully, a repeated write left one result, a second account could not see it through either the API or direct Supabase access, and the owner could delete it. The test accounts and cloud record were removed after verification. The project has the exact deployed /login redirect allowlisted.
 
-The preview uses Supabase's built-in email delivery, which limits email confirmations to project team addresses. General signup and password reset delivery require a verified SMTP sender. [Supabase custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
+The preview uses custom Gmail SMTP in the Supabase Auth project. Public signup confirmation and password reset emails were delivered to a test address, and both links worked in the live app. [Supabase custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
 
 [Render Docker deployments](https://render.com/docs/docker) · [Render free instance limits](https://render.com/docs/free)

@@ -5,18 +5,20 @@ export function usePalette() {
   const { dark } = useApp();
   return dark
     ? {
-        background: '#080d19',
-        surface: '#101727',
-        text: '#f5f7ff',
-        muted: '#a0aec4',
-        accent: '#37dce8',
+        background: '#080808',
+        surface: '#151515',
+        text: '#f2f2ee',
+        muted: '#aaaaa7',
+        accent: '#d6e682',
+        buttonInk: '#15190b',
       }
     : {
-        background: '#f0f4fa',
+        background: '#f4f4f0',
         surface: '#fff',
-        text: '#141e35',
-        muted: '#435575',
-        accent: '#006c78',
+        text: '#191a16',
+        muted: '#4f5049',
+        accent: '#495c16',
+        buttonInk: '#ffffff',
       };
 }
 export function Screen({
@@ -76,6 +78,7 @@ export function Button({
   action: () => void;
   disabled?: boolean;
 }) {
+  const colors = usePalette();
   return (
     <Pressable
       accessibilityRole="button"
@@ -84,11 +87,11 @@ export function Button({
       disabled={disabled}
       style={{
         padding: 13,
-        backgroundColor: disabled ? '#41446a' : '#5549dc',
+        backgroundColor: disabled ? colors.surface : colors.accent,
         borderRadius: 8,
       }}
     >
-      <Text style={{ textAlign: 'center', fontWeight: '700', color: '#fff' }}>
+      <Text style={{ textAlign: 'center', fontWeight: '700', color: disabled ? colors.muted : colors.buttonInk }}>
         {label}
       </Text>
     </Pressable>
