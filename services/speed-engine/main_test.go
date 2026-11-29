@@ -168,8 +168,8 @@ func TestConcurrentQuotaAndExpiration(t *testing.T) {
 			t.Errorf("unexpected status %d", status)
 		}
 	}
-	if success != 2 || len(e.slots) != 0 {
-		t.Fatalf("success=%d active=%d", success, len(e.slots))
+	if success != 2 {
+		t.Fatalf("successful downloads = %d, want 2", success)
 	}
 	e.mu.Lock()
 	for _, value := range e.sessions {
@@ -180,6 +180,11 @@ func TestConcurrentQuotaAndExpiration(t *testing.T) {
 	response.Body.Close()
 	if response.StatusCode != 401 {
 		t.Fatalf("expired session status %d", response.StatusCode)
+	}
+	// Reading the last byte can finish before the handler releases its slot.
+	s.Close()
+	if active := len(e.slots); active != 0 {
+		t.Fatalf("active transfer slots after shutdown = %d, want 0", active)
 	}
 }
 
