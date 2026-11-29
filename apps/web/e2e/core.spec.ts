@@ -1,6 +1,40 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+test('clicks near the edge of landing and speed test controls register', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const openTest = page
+    .getByRole('main')
+    .getByRole('link', { name: 'Start speed test', exact: true })
+    .first();
+  await openTest.scrollIntoViewIfNeeded();
+  await openTest.evaluate(async (link) => {
+    const animations =
+      link.closest('.landing-hero-copy')?.getAnimations() ?? [];
+    await Promise.all(animations.map((animation) => animation.finished));
+  });
+  const bounds = await openTest.boundingBox();
+  if (!bounds) throw new Error('The landing speed test link is missing.');
+  await page.mouse.move(
+    bounds.x + bounds.width / 2,
+    bounds.y + bounds.height - 1,
+  );
+  await openTest.evaluate(async (link) => {
+    await Promise.all(
+      link.getAnimations().map((animation) => animation.finished.catch(() => undefined)),
+    );
+  });
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(page).toHaveURL(/\/speed-test$/);
+
+  const start = page.getByRole('button', { name: 'Start Test', exact: true });
+  await start.click({ position: { x: 0, y: 17 }, delay: 280 });
+  await expect(page.getByRole('button', { name: 'Cancel Test' })).toBeVisible();
+});
+
 test('the landing page presents the platform before opening the speed test', async ({
   page,
 }) => {

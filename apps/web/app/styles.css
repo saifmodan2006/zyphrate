@@ -708,11 +708,15 @@ kbd {
 @media (prefers-reduced-motion: no-preference) {
   .app-shell .primary,
   .app-shell .feature {
-    transition: transform .24s cubic-bezier(.2,.85,.35,1.4), background-color .2s, border-color .2s;
+    transition: background-color .2s, border-color .2s;
   }
-  .app-shell .feature:hover { transform: translateY(-3px); }
-  .app-shell .primary:active { transform: scale(.98); }
+  .app-shell .feature > svg {
+    pointer-events: none;
+    transition: transform .24s cubic-bezier(.2,.85,.35,1.4);
+  }
+  .app-shell .feature:hover > svg { transform: translateX(3px); }
 }
+.app-shell .primary:active { filter: brightness(.9); }
 .feature > span,
 .feature > strong,
 .feature > p {

@@ -95,7 +95,7 @@
 }
 .landing-button:active,
 .landing-nav-test:active {
-  transform: scale(.97);
+  filter: brightness(.9);
 }
 .landing-text-link {
   color: #c0c0bb;
@@ -495,19 +495,22 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .landing-hero-copy { animation: landing-arrive .65s ease-out both; }
+  .landing-hero-copy { animation: landing-fade .65s ease-out both; }
   .landing-art { animation: landing-arrive .65s .08s ease-out both; }
   .trace-bars span { transform-origin: bottom; animation: trace-rise .65s .22s ease-out both; }
   .landing-button,
   .landing-nav-test,
-  .landing-feature,
-  .landing-feature-arrow {
-    transition: transform .32s cubic-bezier(.2,.85,.35,1.45), background-color .2s, border-color .2s, box-shadow .2s, color .2s;
+  .landing-feature {
+    transition: background-color .2s, border-color .2s, color .2s;
   }
-  .landing-button:hover,
-  .landing-feature:hover { transform: translateY(-4px); }
-  .landing-button:active,
-  .landing-nav-test:active { transform: scale(.97); }
+  .landing-button svg,
+  .landing-nav-test svg,
+  .landing-feature-arrow {
+    pointer-events: none;
+    transition: transform .32s cubic-bezier(.2,.85,.35,1.45), color .2s;
+  }
+  .landing-button:hover svg,
+  .landing-nav-test:hover svg { transform: translate(2px, -2px); }
 
   @supports (animation-timeline: view()) {
     .landing-section-heading,
@@ -522,13 +525,17 @@
   from { opacity: .55; transform: translateY(16px); }
   to { opacity: 1; transform: translateY(0); }
 }
+@keyframes landing-fade {
+  from { opacity: .68; }
+  to { opacity: 1; }
+}
 @keyframes trace-rise {
   from { transform: scaleY(.18); }
   to { transform: scaleY(1); }
 }
 @keyframes landing-scroll-in {
-  from { opacity: .78; transform: translateY(15px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: .78; }
+  to { opacity: 1; }
 }
 @media (max-width: 900px) {
   .landing-header-inner { gap: 12px; }
