@@ -37,7 +37,41 @@ The [live demo](https://zyphrate-saif.onrender.com/) runs in Singapore and uses 
 
 ## Downloads
 
-The [Zyphrate v0.1.0 release](https://github.com/saifmodan2006/zyphrate/releases/tag/v0.1.0) includes prebuilt Docker images for Linux x86-64 (`linux/amd64`). Use Docker in Linux-container mode with the Compose plugin and the [containerd image store](https://docs.docker.com/engine/storage/containerd/). For a native ARM build, follow the [source quick start](#quick-start).
+The [Zyphrate v0.1.0 release](https://github.com/saifmodan2006/zyphrate/releases/tag/v0.1.0) includes prebuilt Docker images for Linux x86-64 (`linux/amd64`). Use Docker in Linux-container mode with the Compose plugin. For a native ARM build, follow the [source quick start](#quick-start).
+
+### Pull from GitHub Container Registry
+
+If another Zyphrate stack is running, stop it first to free ports 3000, 8000, and 8080.
+
+1. Save [`docker-compose.ghcr.yml`](https://raw.githubusercontent.com/saifmodan2006/zyphrate/main/docker-compose.ghcr.yml) in a new folder.
+2. Create a plain-text `.env` file in the same folder. Replace the example value with a strong, URL-safe password.
+
+   ```dotenv
+   POSTGRES_PASSWORD=replace-with-a-strong-url-safe-password
+   ```
+
+3. Open a terminal in that folder. The Compose file pulls the public Zyphrate images from GHCR and PostgreSQL from Docker Hub.
+
+   ```sh
+   docker compose -f docker-compose.ghcr.yml pull
+   docker compose -f docker-compose.ghcr.yml up -d --wait
+   docker compose -f docker-compose.ghcr.yml ps -a
+   ```
+
+4. When `migrate` shows `Exited (0)`, open [Zyphrate on localhost](http://localhost:3000/) and choose **Start speed test**.
+
+To include the optional local monitoring node, run:
+
+```sh
+docker compose -f docker-compose.ghcr.yml --profile node pull
+docker compose -f docker-compose.ghcr.yml --profile node up -d --wait
+```
+
+Run `docker compose -f docker-compose.ghcr.yml --profile node down` to stop the stack and keep its data.
+
+### Download the Docker archives
+
+To load the release archives manually, use Docker's [containerd image store](https://docs.docker.com/engine/storage/containerd/).
 
 | Download | Use |
 | --- | --- |
@@ -48,7 +82,7 @@ The [Zyphrate v0.1.0 release](https://github.com/saifmodan2006/zyphrate/releases
 | [Monitoring node image](https://github.com/saifmodan2006/zyphrate/releases/download/v0.1.0/zyphrate-node-v0.1.0-linux-amd64.tar) | Optional local connection monitor |
 | [SHA-256 checksums](https://github.com/saifmodan2006/zyphrate/releases/download/v0.1.0/SHA256SUMS) | Verify the downloaded files |
 
-### Run the prebuilt images
+#### Load and run the archives
 
 1. Save the Compose file and the web, speed engine, and intelligence archives in one folder. Open a terminal in that folder and load the images.
 
