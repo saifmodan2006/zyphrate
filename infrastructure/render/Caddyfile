@@ -1,0 +1,31 @@
+{
+  admin off
+  auto_https off
+}
+
+:{$PORT:10000} {
+  header X-Robots-Tag "noindex, nofollow"
+
+  handle /_health {
+    rewrite * /ready
+    reverse_proxy 127.0.0.1:8000
+  }
+
+  handle /measure/metrics {
+    respond 404
+  }
+
+  handle_path /measure/* {
+    reverse_proxy 127.0.0.1:8080 {
+      flush_interval -1
+    }
+  }
+
+  handle_path /api/* {
+    reverse_proxy 127.0.0.1:8000
+  }
+
+  handle {
+    reverse_proxy 127.0.0.1:3000
+  }
+}

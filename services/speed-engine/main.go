@@ -43,6 +43,9 @@ type engine struct {
 	mu                   sync.Mutex
 	sessions             map[[32]byte]*session
 	pending              []admission
+	daily                []admission
+	sessionLimit         int64
+	dailyLimit           int64
 	origin, name, region string
 	slots                chan struct{}
 	payload              []byte
@@ -59,7 +62,26 @@ func env(key, fallback string) string {
 func newEngine(origin string) *engine {
 	data := make([]byte, maxRequest)
 	_, _ = rand.Read(data)
-	return &engine{sessions: make(map[[32]byte]*session), origin: origin, name: env("SERVER_NAME", "Local measurement node"), region: env("SERVER_REGION", "Self-hosted"), slots: make(chan struct{}, 24), payload: data}
+	return &engine{
+		sessions: make(map[[32]byte]*session), origin: origin,
+		name: env("SERVER_NAME", "Local measurement node"), region: env("SERVER_REGION", "Self-hosted"),
+		slots: make(chan struct{}, 24), payload: data,
+		sessionLimit: payloadLimit("SPEED_SESSION_MIB", maxBudget/mib, maxBudget/mib),
+		dailyLimit:   payloadLimit("SPEED_DAILY_MIB", 0, 1024),
+	}
+}
+
+func payloadLimit(key string, fallback, maximum int64) int64 {
+	raw := os.Getenv(key)
+	if raw == "" {
+		return fallback * mib
+	}
+	value, err := strconv.ParseInt(raw, 10, 64)
+	if err != nil || value < 2 || value > maximum {
+		slog.Error("invalid payload limit", "setting", key)
+		os.Exit(1)
+	}
+	return value * mib
 }
 
 func jsonReply(w http.ResponseWriter, status int, data any) {
@@ -86,7 +108,7 @@ func (e *engine) create(w http.ResponseWriter, r *http.Request) {
 	}
 	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 512))
 	decoder.DisallowUnknownFields()
-	if decoder.Decode(&input) != nil || decoder.Decode(new(any)) != io.EOF || input.Budget < 2*mib || input.Budget > maxBudget {
+	if decoder.Decode(&input) != nil || decoder.Decode(new(any)) != io.EOF || input.Budget < 2*mib || input.Budget > e.sessionLimit {
 		fail(w, 400, "Invalid data budget")
 		return
 	}
@@ -120,6 +142,25 @@ func (e *engine) create(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Retry-After", "30")
 		fail(w, 429, "Measurement server is busy. Try again shortly.")
 		return
+	}
+	if e.dailyLimit > 0 {
+		today := e.daily[:0]
+		var used int64
+		for _, request := range e.daily {
+			if now.Sub(request.at) < 24*time.Hour {
+				today = append(today, request)
+				used += request.bytes
+			}
+		}
+		e.daily = today
+		if used+input.Budget > e.dailyLimit {
+			if len(e.daily) > 0 {
+				w.Header().Set("Retry-After", strconv.Itoa(int(time.Until(e.daily[0].at.Add(24*time.Hour)).Seconds()+1)))
+			}
+			fail(w, 429, "The preview has reached its daily test allowance.")
+			return
+		}
+		e.daily = append(e.daily, admission{at: now, bytes: input.Budget})
 	}
 	tokenBytes := make([]byte, 32)
 	_, _ = rand.Read(tokenBytes)
@@ -219,7 +260,7 @@ func (e *engine) upload(w http.ResponseWriter, r *http.Request) {
 }
 
 func (e *engine) info(w http.ResponseWriter, r *http.Request) {
-	jsonReply(w, 200, map[string]any{"name": e.name, "region": e.region, "busy": len(e.slots) >= cap(e.slots)-2, "maxBudgetBytes": maxBudget, "maxRequestBytes": maxRequest, "packetLoss": false, "protocol": r.Proto})
+	jsonReply(w, 200, map[string]any{"name": e.name, "region": e.region, "busy": len(e.slots) >= cap(e.slots)-2, "maxBudgetBytes": e.sessionLimit, "maxRequestBytes": maxRequest, "packetLoss": false, "protocol": r.Proto})
 }
 
 func (e *engine) handler() http.Handler {

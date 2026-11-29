@@ -46,6 +46,28 @@ func send(t *testing.T, s *httptest.Server, method, path, token string, body io.
 	return response
 }
 
+func TestPreviewPayloadLimits(t *testing.T) {
+	t.Setenv("SPEED_SESSION_MIB", "8")
+	t.Setenv("SPEED_DAILY_MIB", "10")
+	server := httptest.NewServer(newEngine("").handler())
+	defer server.Close()
+
+	requestBudget := func(size int) int {
+		t.Helper()
+		response := send(t, server, "POST", "/v1/test-sessions", "", strings.NewReader(fmt.Sprintf("{\"budgetBytes\":%d}", size)))
+		defer response.Body.Close()
+		return response.StatusCode
+	}
+	if got := requestBudget(9 * mib); got != 400 {
+		t.Fatalf("oversized request returned %d", got)
+	}
+	sessionFor(t, server, 8*mib)
+	sessionFor(t, server, 2*mib)
+	if got := requestBudget(2 * mib); got != 429 {
+		t.Fatalf("exhausted daily allowance returned %d", got)
+	}
+}
+
 func TestTransfersOverTCP(t *testing.T) {
 	e := newEngine("https://web.example")
 	s := httptest.NewServer(e.handler())

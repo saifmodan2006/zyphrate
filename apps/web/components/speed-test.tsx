@@ -23,7 +23,7 @@ import {
   type Phase,
   type Result,
 } from '@zyphrate/speedtest-sdk';
-import { servers } from '../lib/config';
+import { hostedPreview, servers } from '../lib/config';
 import { saveResult } from '../lib/history';
 
 const nodes = servers();
@@ -140,7 +140,7 @@ function Dial({ speed, phase }: { speed: number; phase: Phase }) {
   );
 }
 export function SpeedTest() {
-  const [mode, setMode] = useState<Mode>('standard');
+  const [mode, setMode] = useState<Mode>(hostedPreview ? 'saver' : 'standard');
   const [node, setNode] = useState('auto');
   const [saverMiB, setSaver] = useState(8);
   const [state, setState] = useState({
@@ -403,11 +403,13 @@ export function SpeedTest() {
             value={mode}
             onChange={(event) => setMode(event.target.value as Mode)}
           >
-            {Object.entries(modeNames).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
+            {Object.entries(modeNames)
+              .filter(([value]) => !hostedPreview || value === 'saver')
+              .map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
           </select>
           {mode === 'saver' && (
             <>
@@ -416,12 +418,15 @@ export function SpeedTest() {
                 id="budget"
                 type="number"
                 min={2}
-                max={32}
+                max={hostedPreview ? 8 : 32}
                 value={saverMiB}
                 disabled={running}
                 onChange={(event) =>
                   setSaver(
-                    Math.min(32, Math.max(2, Number(event.target.value))),
+                    Math.min(
+                      hostedPreview ? 8 : 32,
+                      Math.max(2, Number(event.target.value)),
+                    ),
                   )
                 }
               />

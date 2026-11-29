@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: zyphrate-saif
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./infrastructure/render/Dockerfile
+    healthCheckPath: /_health
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

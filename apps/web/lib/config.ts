@@ -1,5 +1,6 @@
 import { defaultServers, type Server } from '@zyphrate/speedtest-sdk';
 import { z } from 'zod';
+export const hostedPreview = process.env.NEXT_PUBLIC_HOSTED_PREVIEW === '1';
 const registry = z
   .array(
     z.object({
@@ -24,6 +25,10 @@ const registry = z
     (items) => new Set(items.map((item) => item.id)).size === items.length,
   );
 export function servers(): Server[] {
+  if (hostedPreview)
+    return [
+      { id: 'preview', label: 'Zyphrate public preview', url: '/measure' },
+    ];
   const raw = process.env.NEXT_PUBLIC_MEASUREMENT_SERVERS;
   if (!raw) return defaultServers;
   try {
@@ -33,8 +38,9 @@ export function servers(): Server[] {
     return [];
   }
 }
-export const apiUrl =
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+export const apiUrl = hostedPreview
+  ? '/api'
+  : process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 export function intelligence(path: string, body: unknown) {
   return fetch(apiUrl + '/v1/' + path, {
     method: 'POST',
