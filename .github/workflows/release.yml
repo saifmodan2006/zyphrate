@@ -1,12 +1,59 @@
-name: Build release images
+name: Build and publish release images
 on:
   workflow_dispatch:
+    inputs:
+      test_version:
+        description: Version to use for the build-only test
+        default: v0.0.0
+        type: string
   push:
     tags: ['v*']
 permissions:
   contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
+  compose:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.compose.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Generate and validate the versioned Compose file
+        id: compose
+        env:
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.test_version }}
+          POSTGRES_PASSWORD: compose-check-only
+        run: |
+          set -euo pipefail
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9]+([.-][a-zA-Z0-9]+)*)?$ || ${#RELEASE_TAG} -gt 128 ]]; then
+            echo "Use a Docker-compatible version tag such as v1.2.3 or v1.2.3-rc.1." >&2
+            exit 1
+          fi
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          mkdir -p dist
+          compose=dist/docker-compose.ghcr.yml
+          sed -E "s#(^[[:space:]]+image: ghcr\.io/)[^/]+/(zyphrate-(intelligence|node|speed|web)):[^[:space:]]+#\1$owner/\2:$RELEASE_TAG#" \
+            docker-compose.ghcr.yml > "$compose"
+          actual=$(docker compose -f "$compose" --profile node config --images | sort -u)
+          expected=$(
+            printf 'ghcr.io/%s/zyphrate-%s:%s\n' \
+              "$owner" intelligence "$RELEASE_TAG" "$owner" node "$RELEASE_TAG" \
+              "$owner" speed "$RELEASE_TAG" "$owner" web "$RELEASE_TAG"
+            printf '%s\n' 'postgres:17-alpine'
+          )
+          diff -u <(printf '%s\n' "$expected") <(printf '%s\n' "$actual")
+          printf 'version=%s\n' "$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: release-compose
+          path: dist/docker-compose.ghcr.yml
+          if-no-files-found: error
+          overwrite: true
+
   images:
+    needs: compose
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -30,9 +77,74 @@ jobs:
         with:
           context: ${{ matrix.context }}
           file: ${{ matrix.dockerfile }}
-          tags: zyphrate-${{ matrix.name }}:${{ github.ref_name }}
+          platforms: linux/amd64
+          tags: zyphrate-${{ matrix.name }}:${{ needs.compose.outputs.version }}
           outputs: type=oci,dest=/tmp/${{ matrix.name }}.tar
       - uses: actions/upload-artifact@v6
         with:
           name: ${{ matrix.name }}-oci
           path: /tmp/${{ matrix.name }}.tar
+          if-no-files-found: error
+          overwrite: true
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [compose, images]
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/publish-containers.yml
+    with:
+      release_tag: ${{ needs.compose.outputs.version }}
+      from_build: true
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [compose, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-compose
+      - name: Attach the Compose file to the matching release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.compose.outputs.version }}
+        run: |
+          set -euo pipefail
+          asset=docker-compose.ghcr.yml
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets > release.json; then
+            if jq -e --arg asset "$asset" 'any(.assets[]; .name == $asset)' release.json >/dev/null; then
+              gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$asset" --dir previous
+              if ! cmp "$asset" "previous/$asset"; then
+                echo "The existing release already has a different $asset." >&2
+                exit 1
+              fi
+            else
+              gh release upload "$RELEASE_TAG" "$asset" --repo "$GITHUB_REPOSITORY"
+            fi
+          else
+            flags=()
+            if [[ "$RELEASE_TAG" == *-* ]]; then
+              flags+=(--prerelease)
+            fi
+            notes=$(cat <<'EOF'
+          ## Run with Docker Compose
+
+          Download `docker-compose.ghcr.yml` from Assets. Create a `.env` file next to it with a strong, URL-safe `POSTGRES_PASSWORD`. These images are built for Linux x86-64.
+
+          ```sh
+          docker compose -f docker-compose.ghcr.yml pull
+          docker compose -f docker-compose.ghcr.yml up -d --wait
+          ```
+
+          Open [Zyphrate on localhost](http://localhost:3000/). Include `--profile node` in both commands to run the optional monitoring node.
+          EOF
+            )
+            gh release create "$RELEASE_TAG" "$asset" --repo "$GITHUB_REPOSITORY" \
+              --verify-tag --generate-notes --title "Zyphrate $RELEASE_TAG" \
+              --notes "$notes" \
+              "${flags[@]}"
+          fi
