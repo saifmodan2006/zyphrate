@@ -1,35 +1,45 @@
 """Generate raster assets from the source mark's geometry."""
 
 from pathlib import Path
+from shutil import copyfile
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "assets/branding"
 PUBLIC = ROOT / "apps/web/public/brand"
+MOBILE = ROOT / "apps/mobile/assets"
+MARK_SIZE = 56
+STROKES = (
+    ("#635bff", ((14, 7), (53, 7), (19, 46), (13, 46), (36, 18), (4, 18))),
+    ("#00d9e8", ((20, 21), (29, 19), (14, 40), (32, 35), (53, 35), (43, 49), (2, 49))),
+)
+
+
+def svg(width, wordmark=None):
+    paths = []
+    for color, points in STROKES:
+        coordinates = " ".join(f"{x},{y}" for x, y in points)
+        paths.append(f'  <polygon points="{coordinates}" fill="{color}"/>')
+    if wordmark:
+        paths.append(
+            f'  <text x="70" y="41" fill="{wordmark}" font-family="Geist,Arial,sans-serif" '
+            'font-size="38" font-weight="700" letter-spacing="-2">Zyphrate</text>'
+        )
+    body = "\n".join(paths)
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {MARK_SIZE}" '
+        f'role="img" aria-label="Zyphrate">\n{body}\n</svg>\n'
+    )
 
 
 def mark(canvas, x, y, size):
     layer = ImageDraw.Draw(canvas)
-    scale = size / 64
-
-    def point(a, b):
-        return (int(x + a * scale), int(y + b * scale))
-
-    layer.rounded_rectangle(
-        (*point(1, 1), *point(63, 63)),
-        radius=14 * scale,
-        fill="#111b30",
-        outline="#32425f",
-        width=max(1, int(scale)),
-    )
-    layer.polygon(
-        [point(a, b) for a, b in [(14, 16), (50, 16), (39, 27), (28, 27), (20, 35), (9, 35), (28, 16)]],
-        fill="#37dce8",
-    )
-    layer.polygon(
-        [point(a, b) for a, b in [(50, 48), (14, 48), (25, 37), (36, 37), (44, 29), (55, 29), (36, 48)]],
-        fill="#9e8bff",
-    )
+    scale = size / MARK_SIZE
+    for color, points in STROKES:
+        layer.polygon(
+            [(round(x + a * scale), round(y + b * scale)) for a, b in points],
+            fill=color,
+        )
 
 
 def icon(size, padding=0, opaque=False):
@@ -38,11 +48,22 @@ def icon(size, padding=0, opaque=False):
     return image.resize((size, size), Image.Resampling.LANCZOS)
 
 
+for name in ("favicon.svg", "logo-symbol.svg", "logo-dark.svg"):
+    (SOURCE / name).write_text(svg(MARK_SIZE), encoding="utf-8")
+for name in ("favicon.svg", "logo-symbol.svg"):
+    copyfile(SOURCE / name, PUBLIC / name)
+for name, color in [
+    ("logo.svg", "#f5f7ff"),
+    ("logo-horizontal.svg", "#f5f7ff"),
+    ("logo-light.svg", "#141e35"),
+]:
+    (SOURCE / name).write_text(svg(232, color), encoding="utf-8")
+
 for target, size, padding, opaque in [
     ("apple-touch-icon.png", 180, 0, True),
     ("icon-192.png", 192, 0, False),
     ("icon-512.png", 512, 0, False),
-    ("maskable-icon.png", 512, 78, True),
+    ("maskable-icon.png", 512, 92, True),
     ("android-icon.png", 1024, 100, True),
     ("ios-icon.png", 1024, 100, True),
 ]:
@@ -54,6 +75,8 @@ for target, size, padding, opaque in [
         image.save(PUBLIC / target)
 for root in (SOURCE, PUBLIC):
     icon(64).save(root / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48), (64, 64)])
+copyfile(SOURCE / "ios-icon.png", MOBILE / "icon.png")
+icon(512, 100).save(MOBILE / "adaptive.png")
 
 social = Image.new("RGB", (1200, 630), "#080d19")
 draw = ImageDraw.Draw(social)

@@ -1,7 +1,12 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { auth, privateApi } from '../lib/account';
+import {
+  auth,
+  clearPasswordRecovery,
+  isPasswordRecovery,
+  privateApi,
+} from '../lib/account';
 import { intelligence } from '../lib/config';
 import { Card, fmt } from './data';
 
@@ -16,6 +21,8 @@ export function Account({ register }: { register: boolean }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [signedIn, setSignedIn] = useState<string | null>(null);
+  const [requestingReset, setRequestingReset] = useState(false);
+  const [recovering, setRecovering] = useState(false);
   const [message, setMessage] = useState('');
   const [pending, setPending] = useState(false);
   const [rows, setRows] = useState<CloudRow[]>();
@@ -25,6 +32,7 @@ export function Account({ register }: { register: boolean }) {
     if (!auth) return;
     const sub = auth.auth.onAuthStateChange((_event, session) => {
       setSignedIn(session?.user.email ?? null);
+      setRecovering(isPasswordRecovery(session?.user.id));
       if (!session) setRows(undefined);
     });
     return () => sub.data.subscription.unsubscribe();
@@ -62,14 +70,48 @@ export function Account({ register }: { register: boolean }) {
     <>
       <Card
         title={
-          signedIn
-            ? 'Account'
-            : register
-              ? 'Create your account'
-              : 'Sign in to Zyphrate'
+          recovering
+            ? 'Choose a new password'
+            : signedIn
+              ? 'Account'
+              : requestingReset
+                ? 'Reset your password'
+                : register
+                  ? 'Create your account'
+                  : 'Sign in to Zyphrate'
         }
       >
-        {signedIn ? (
+        {recovering ? (
+          <form
+            className="form-grid"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void perform(async () => {
+                const { error } = await client.auth.updateUser({ password });
+                if (error) throw error;
+                clearPasswordRecovery();
+                setRecovering(false);
+                setPassword('');
+                setMessage('Your password was updated.');
+              });
+            }}
+          >
+            <label>
+              New password
+              <input
+                type="password"
+                autoComplete="new-password"
+                minLength={8}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+              />
+            </label>
+            <button className="primary" disabled={pending}>
+              Update password
+            </button>
+          </form>
+        ) : signedIn ? (
           <>
             <p>Signed in as {signedIn}.</p>
             <div className="action-row">
@@ -102,6 +144,17 @@ export function Account({ register }: { register: boolean }) {
               onSubmit={(event) => {
                 event.preventDefault();
                 void perform(async () => {
+                  if (requestingReset) {
+                    const { error } = await client.auth.resetPasswordForEmail(
+                      email,
+                      { redirectTo: location.origin + '/login' },
+                    );
+                    if (error) throw error;
+                    setMessage(
+                      'If an account exists for this email, you’ll receive a password reset link.',
+                    );
+                    return;
+                  }
                   const { data, error } = register
                     ? await client.auth.signUp({
                         email,
@@ -130,26 +183,48 @@ export function Account({ register }: { register: boolean }) {
                   required
                 />
               </label>
-              <label>
-                Password
-                <input
-                  type="password"
-                  autoComplete={register ? 'new-password' : 'current-password'}
-                  minLength={register ? 8 : 1}
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  required
-                />
-              </label>
+              {!requestingReset && (
+                <label>
+                  Password
+                  <input
+                    type="password"
+                    autoComplete={register ? 'new-password' : 'current-password'}
+                    minLength={register ? 8 : 1}
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    required
+                  />
+                </label>
+              )}
               <button className="primary" disabled={pending}>
-                {register ? 'Create account' : 'Sign in'}
+                {requestingReset
+                  ? 'Send reset link'
+                  : register
+                    ? 'Create account'
+                    : 'Sign in'}
               </button>
             </form>
-            <p>
-              <Link href={register ? '/login' : '/register'}>
-                {register ? 'Sign in instead' : 'Create an account'}
-              </Link>
-            </p>
+            <div className="action-row">
+              {!requestingReset && (
+                <Link href={register ? '/login' : '/register'}>
+                  {register ? 'Sign in instead' : 'Create an account'}
+                </Link>
+              )}
+              {!register && (
+                <button
+                  className="secondary"
+                  type="button"
+                  disabled={pending}
+                  onClick={() => {
+                    setRequestingReset(!requestingReset);
+                    setPassword('');
+                    setMessage('');
+                  }}
+                >
+                  {requestingReset ? 'Back to sign in' : 'Forgot password?'}
+                </button>
+              )}
+            </div>
           </>
         )}
         {message && (
