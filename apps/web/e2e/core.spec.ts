@@ -105,6 +105,11 @@ test('cancels a test and leaves history empty', async ({ page }) => {
 
 test('opens the command palette with a keyboard shortcut', async ({ page }) => {
   await page.goto('/speed-test');
+  await page.getByRole('button', { name: 'Search tools' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+
   await page.keyboard.press('ControlOrMeta+k');
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByRole('textbox', { name: 'Find a page' }).fill('detective');

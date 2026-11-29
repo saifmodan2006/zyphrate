@@ -706,7 +706,6 @@ kbd {
   border-color: var(--dial-tick);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .app-shell .primary,
   .app-shell .feature {
     transition: background-color .2s, border-color .2s;
   }
