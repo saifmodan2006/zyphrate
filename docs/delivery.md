@@ -51,7 +51,7 @@ The project runs locally with Docker Compose and has a public Render preview bac
 
 Local Chromium evidence includes a cold navigation per viewport with Largest Contentful Paint and Cumulative Layout Shift. Field vitals, interaction latency and sustained-load metrics need additional measurements. [Lab measurements](results/web-lab.json)
 
-[Desktop homepage](screenshots/speed-test.png) · [Mobile browser homepage](screenshots/mobile.png) · [Saved real measurement](screenshots/measurement-result.png)
+[Desktop homepage](screenshots/landing.png) · [Speed-test workspace](screenshots/speed-test.png) · [Mobile browser capture](screenshots/mobile.png) · [Saved real measurement](screenshots/measurement-result.png)
 
 The initial dependency audit found a high-severity transitive advisory and two moderate advisories. Compatible patched versions were selected and the final production pnpm audit reported zero known vulnerabilities. The [security model](../SECURITY.md) documents bounded transfer admission, account isolation and production controls.
 
