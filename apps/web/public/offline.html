@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zyphrate offline</title><style>body{background:#080d19;color:#f5f7ff;font:16px system-ui;margin:32px}a{color:#37dce8}li{margin-bottom:8px}</style><h1>You’re offline</h1><p>Reconnect to run a speed test. Recent results saved in this browser are listed below.</p><ol id="history"></ol><p><a href="/">Try the speed test again</a></p><script>
+const open=localStorage ? indexedDB.open('zyphrate',1) : null;
+if(open){
+open.onupgradeneeded=()=>open.result.createObjectStore('results',{keyPath:'id'});
+open.onerror=()=>document.getElementById('history').replaceWith('Browser storage is unavailable.');
+open.onsuccess=()=>{
+ const db=open.result;
+ const all=db.transaction('results').objectStore('results').getAll();
+ all.onsuccess=()=>{
+ const items=all.result.sort((a,b)=>b.timestamp.localeCompare(a.timestamp)).slice(0,20);
+ const list=document.getElementById('history');
+ if(!items.length){list.replaceWith('No saved tests yet.');return;}
+ for(const row of items){const item=document.createElement('li');item.textContent=new Date(row.timestamp).toLocaleString()+' · '+row.downloadMbps.toFixed(1)+' Mbps down · '+row.uploadMbps.toFixed(1)+' Mbps up';list.append(item);}
+ db.close();
+ };
+};
+}
+</script></html>

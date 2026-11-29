@@ -1,0 +1,22 @@
+{
+  "conditions": "Headless Chromium, local Compose, one cold navigation per viewport, no CPU or connection throttling",
+  "observations": [
+    {
+      "width": 1440,
+      "height": 1000,
+      "lcp": 360,
+      "cls": 0,
+      "fcp": 360,
+      "domContentLoaded": 104.59999999962747
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "lcp": 156,
+      "cls": 0,
+      "fcp": 156,
+      "domContentLoaded": 36.59999999962747
+    }
+  ],
+  "pageErrors": []
+}

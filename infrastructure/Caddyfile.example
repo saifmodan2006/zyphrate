@@ -1,0 +1,17 @@
+zyphrate.example.org {
+  reverse_proxy 127.0.0.1:3000
+}
+
+measure.example.org {
+  @allowed path /health /ready /v1/*
+  handle @allowed {
+    reverse_proxy 127.0.0.1:8080 {
+      flush_interval -1
+    }
+  }
+  respond 404
+}
+
+api.example.org {
+  reverse_proxy 127.0.0.1:8000
+}

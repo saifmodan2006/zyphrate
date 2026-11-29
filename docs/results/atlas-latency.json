@@ -1,0 +1,40 @@
+{
+  "source": "https://atlas.ripe.net/api/v2/measurements/1001/results/",
+  "probe": 10001,
+  "measurement": "Public RIPE Atlas ICMP ping",
+  "start": "2026-07-01",
+  "stop_exclusive": "2026-08-18",
+  "valid_observations": 17278,
+  "invalid_observations": 2,
+  "daily_observations": 48,
+  "train_days": 32,
+  "test_days": 16,
+  "holdout_starts": "2026-08-02",
+  "models": {
+    "persistence": {
+      "mae_ms": 0.079164885416667,
+      "rmse_ms": 0.17939287913785687,
+      "median_absolute_error_ms": 0.02162366666666582
+    },
+    "week_ago": {
+      "mae_ms": 1.1531258072916661,
+      "rmse_ms": 2.082116815820201,
+      "median_absolute_error_ms": 0.718141499999998
+    },
+    "seven_day_median": {
+      "mae_ms": 0.26093133333333296,
+      "rmse_ms": 0.4181984445966517,
+      "median_absolute_error_ms": 0.0721354166666659
+    },
+    "random_forest": {
+      "mae_ms": 0.7134056773810026,
+      "rmse_ms": 0.77125878915171,
+      "median_absolute_error_ms": 0.5899794028508474
+    }
+  },
+  "persistence_interval_test_coverage": 0.9375,
+  "isolation_forest_flagged_days": 0,
+  "mean_train_ms": 16.707120028645832,
+  "mean_holdout_ms": 15.44461546875,
+  "scope": "Offline research on an ICMP path. Results do not validate browser HTTP RTT or throughput forecasts."
+}

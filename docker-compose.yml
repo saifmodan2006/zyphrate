@@ -1,0 +1,100 @@
+name: zyphrate
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: zyphrate
+      POSTGRES_DB: zyphrate
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env and set POSTGRES_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U zyphrate -d zyphrate']
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  migrate:
+    build: ./services/intelligence-api
+    command: ['alembic', 'upgrade', 'head']
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://zyphrate:${POSTGRES_PASSWORD}@postgres/zyphrate}
+    depends_on:
+      postgres:
+        condition: service_healthy
+  intelligence:
+    build: ./services/intelligence-api
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://zyphrate:${POSTGRES_PASSWORD}@postgres/zyphrate}
+      WEB_ORIGINS: ${WEB_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
+      DNS_RESOLVERS: ${DNS_RESOLVERS:-https://cloudflare-dns.com/dns-query,https://dns.google/dns-query}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports: ['127.0.0.1:8000:8000']
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'python',
+          '-c',
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready',timeout=2)",
+        ]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  speed:
+    build: ./services/speed-engine
+    environment:
+      WEB_ORIGINS: ${WEB_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      SERVER_NAME: ${SERVER_NAME:-Local measurement node}
+      SERVER_REGION: ${SERVER_REGION:-Self-hosted}
+    ports: ['127.0.0.1:8080:8080']
+    healthcheck:
+      test:
+        ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://localhost:8080/ready']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+        NEXT_PUBLIC_MEASUREMENT_SERVERS: ${NEXT_PUBLIC_MEASUREMENT_SERVERS:-}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-}
+        NEXT_PUBLIC_SUPABASE_URL: ${SUPABASE_URL:-}
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
+    ports: ['127.0.0.1:3000:3000']
+  node:
+    profiles: [node]
+    build: ./apps/desktop-agent
+    command:
+      [
+        'zyphrate',
+        'monitor',
+        '--server',
+        'http://speed:8080',
+        '--api',
+        'http://intelligence:8000',
+        '--allow-lan-http',
+        '--interval',
+        '60',
+      ]
+    environment:
+      ZYPHRATE_NODE_TOKEN: ${ZYPHRATE_NODE_TOKEN:-}
+      ZYPHRATE_AGENT_DB: /home/zyphrate/data/agent.sqlite3
+    volumes:
+      - node_data:/home/zyphrate/data
+    restart: unless-stopped
+  prometheus:
+    profiles: [observability]
+    image: prom/prometheus:v3.11.1
+    volumes:
+      - ./infrastructure/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ['127.0.0.1:9090:9090']
+volumes:
+  database:
+  node_data:

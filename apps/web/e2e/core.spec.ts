@@ -1,0 +1,112 @@
+import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+test('runs a genuine guest test and saves the result', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Measurement server').selectOption('local');
+  await page.getByLabel('Test mode').selectOption('saver');
+  await page.getByLabel('Payload budget (MiB)').fill('2');
+  await page.getByRole('button', { name: 'Start Test', exact: true }).click();
+  await expect(
+    page.getByRole('link', { name: 'View full result' }),
+  ).toBeVisible({ timeout: 38_000 });
+  const values = await page.locator('.metric strong').allTextContents();
+  expect(Number.parseFloat(values[0])).toBeGreaterThan(0);
+  expect(Number.parseFloat(values[1])).toBeGreaterThan(0);
+  await page.getByRole('link', { name: 'View full result' }).click();
+  await expect(page).toHaveURL(/\/results\/[a-f0-9-]+$/, { timeout: 20_000 });
+  await expect(page.getByText(/Packet loss unavailable/)).toBeVisible();
+  await page.getByRole('button', { name: 'Calculate ZQI' }).click();
+  await expect(page.getByText(/measurement completeness/)).toBeVisible({
+    timeout: 20_000,
+  });
+  await page.getByRole('link', { name: 'Test History', exact: true }).click();
+  await expect(page).toHaveURL(/\/history$/, { timeout: 20_000 });
+  await expect(page.getByRole('row')).toHaveCount(2);
+});
+
+test('cancels a test and leaves history empty', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Start Test', exact: true }).click();
+  await page.getByRole('button', { name: 'Cancel Test', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Retry Test' })).toBeVisible({
+    timeout: 12_000,
+  });
+  await page.getByRole('link', { name: 'Test History', exact: true }).click();
+  await expect(page).toHaveURL(/\/history$/, { timeout: 20_000 });
+  await expect(page.getByText('No matching saved measurements')).toBeVisible();
+});
+
+test('opens the command palette with a keyboard shortcut', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('ControlOrMeta+k');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('textbox', { name: 'Find a page' }).fill('detective');
+  await page.getByRole('button', { name: 'Connection Detective' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Connection Detective' }),
+  ).toBeVisible();
+});
+
+test('homepage works at supported widths and passes automated accessibility checks', async ({
+  page,
+}) => {
+  for (const width of [360, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await expect(
+      page.getByRole('heading', { name: 'Your Internet. Understood.' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Start Test', exact: true }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+  const result = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(result.violations).toEqual([]);
+  await page.emulateMedia({ colorScheme: 'light' });
+  const light = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(light.violations).toEqual([]);
+});
+
+test('handles unavailable native capability', async ({ page }) => {
+  await page.goto('/network');
+  await expect(
+    page.getByText('Interface addresses and link details', { exact: false }),
+  ).toBeVisible();
+  await page.getByLabel('File size (MB)').fill('500');
+  await page.getByLabel('Transfer speed (Mbps)').fill('100');
+  await expect(page.getByText(/40.0 seconds/)).toBeVisible();
+});
+
+test('requires consent before an Expert test', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Test mode').selectOption('expert');
+  await page.getByRole('button', { name: 'Start Test', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Run an Expert test?' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Start Test', exact: true }),
+  ).toBeVisible();
+});
+
+test('declines to run a new measurement when offline', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/');
+  await context.setOffline(true);
+  await expect(page.getByText(/You’re offline/)).toBeVisible();
+  await page.getByRole('button', { name: 'Start Test', exact: true }).click();
+  await expect(
+    page.getByRole('region', { name: 'Speed Test' }).getByRole('alert'),
+  ).toContainText('Connect to the internet');
+});

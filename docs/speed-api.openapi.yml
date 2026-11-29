@@ -1,0 +1,112 @@
+openapi: 3.1.0
+info:
+  title: Zyphrate Measurement API
+  version: 0.1.0
+servers:
+  - url: http://localhost:8080
+paths:
+  /health:
+    get:
+      summary: Check process liveness
+      responses:
+        '200': {description: Alive}
+  /ready:
+    get:
+      summary: Check capacity and node readiness
+      responses:
+        '200': {description: Ready and capability information}
+        '503': {description: At capacity}
+  /v1/ping:
+    get:
+      summary: Perform a lightweight HTTP round trip
+      responses:
+        '204': {description: Probe reached the node}
+  /v1/server-info:
+    get:
+      summary: Get configured node name and region
+      responses:
+        '200': {description: Node metadata}
+  /v1/capabilities:
+    get:
+      summary: Get limits and protocol capabilities
+      responses:
+        '200': {description: Node capabilities}
+  /v1/test-sessions:
+    post:
+      summary: Reserve an expiring test session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [budgetBytes]
+              properties:
+                budgetBytes: {type: integer, minimum: 2097152, maximum: 268435456}
+      responses:
+        '201':
+          description: Session created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: {type: string, minLength: 64, maxLength: 64}
+                  expiresInSeconds: {type: integer, const: 90}
+                  maxRequestBytes: {type: integer, const: 33554432}
+        '400': {description: Invalid budget or body}
+        '429': {description: Session admission limited}
+  /v1/download:
+    get:
+      summary: Receive a bounded binary stream
+      security: [{measurementSession: []}]
+      parameters: [{$ref: '#/components/parameters/bytes'}]
+      responses:
+        '200':
+          description: Requested byte stream
+          content:
+            application/octet-stream:
+              schema: {type: string, format: binary}
+        '400': {description: Invalid file size}
+        '401': {description: Invalid session}
+        '413': {description: Session budget exceeded}
+        '429': {description: Session has too many active transfers}
+        '503': {description: Transfer capacity exceeded}
+  /v1/upload:
+    post:
+      summary: Count and discard a bounded binary stream
+      security: [{measurementSession: []}]
+      parameters: [{$ref: '#/components/parameters/bytes'}]
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: {type: string, format: binary}
+      responses:
+        '200':
+          description: Confirmed byte acknowledgement
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [acceptedBytes]
+                properties:
+                  acceptedBytes: {type: integer}
+        '400': {description: Body length incompatible with the reservation}
+        '401': {description: Invalid session}
+        '413': {description: Session budget exceeded}
+        '429': {description: Session has too many active transfers}
+        '503': {description: Transfer capacity exceeded}
+components:
+  parameters:
+    bytes:
+      in: query
+      name: bytes
+      required: true
+      schema: {type: integer, minimum: 1, maximum: 33554432}
+  securitySchemes:
+    measurementSession:
+      type: http
+      scheme: bearer
+      description: A short-lived measurement token from the same server

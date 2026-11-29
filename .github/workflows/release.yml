@@ -1,0 +1,38 @@
+name: Build release images
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: speed
+            context: services/speed-engine
+            dockerfile: services/speed-engine/Dockerfile
+          - name: intelligence
+            context: services/intelligence-api
+            dockerfile: services/intelligence-api/Dockerfile
+          - name: web
+            context: .
+            dockerfile: apps/web/Dockerfile
+          - name: node
+            context: apps/desktop-agent
+            dockerfile: apps/desktop-agent/Dockerfile
+    steps:
+      - uses: actions/checkout@v6
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          tags: zyphrate-${{ matrix.name }}:${{ github.ref_name }}
+          outputs: type=oci,dest=/tmp/${{ matrix.name }}.tar
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ${{ matrix.name }}-oci
+          path: /tmp/${{ matrix.name }}.tar

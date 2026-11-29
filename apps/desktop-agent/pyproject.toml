@@ -1,0 +1,16 @@
+[project]
+name = "zyphrate-agent"
+version = "0.1.0"
+requires-python = ">=3.12,<3.15"
+dependencies = ["httpx>=0.28,<1","dnspython>=2.8,<3","psutil>=7,<8","typer>=0.22,<1","rich>=14,<16"]
+[project.optional-dependencies]
+gui=["PySide6-Essentials>=6.9,<7"]
+packaging=["pyinstaller>=6.15,<7"]
+[project.scripts]
+zyphrate = "zyphrate_agent.cli:app"
+zyphrate-agent = "zyphrate_agent.gui:main"
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+[dependency-groups]
+dev=["pytest>=9,<10","ruff>=0.15,<1"]

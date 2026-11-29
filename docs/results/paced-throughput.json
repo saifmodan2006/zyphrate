@@ -1,0 +1,96 @@
+[
+  {
+    "target": 10,
+    "mode": "standard",
+    "downloadMbps": 9.288716878087143,
+    "uploadMbps": 7.002614542297422,
+    "idleMs": 76.72090000000003,
+    "downloadLoadedMs": 118.89350000000013,
+    "uploadLoadedMs": 166.22989999999845,
+    "downloadBytes": 11751379,
+    "uploadBytes": 8793402,
+    "confidence": "limited",
+    "limitations": [
+      "Upload excludes requests without a server acknowledgement."
+    ],
+    "elapsed": 25.1199026
+  },
+  {
+    "target": 25,
+    "mode": "standard",
+    "downloadMbps": 20.52038600113449,
+    "uploadMbps": 10.739746034118363,
+    "idleMs": 63.83075000000008,
+    "downloadLoadedMs": 113.48095000000012,
+    "uploadLoadedMs": 128.45669999999882,
+    "downloadBytes": 25723956,
+    "uploadBytes": 13487825,
+    "confidence": "limited",
+    "limitations": [
+      "Upload excludes requests without a server acknowledgement."
+    ],
+    "elapsed": 22.9911379
+  },
+  {
+    "target": 50,
+    "mode": "standard",
+    "downloadMbps": 36.877312871930414,
+    "uploadMbps": 25.09643126498091,
+    "idleMs": 47.46629999999993,
+    "downloadLoadedMs": 75.77769999999964,
+    "uploadLoadedMs": 80.78560000000289,
+    "downloadBytes": 46216036,
+    "uploadBytes": 31500953,
+    "confidence": "limited",
+    "limitations": [
+      "Upload excludes requests without a server acknowledgement."
+    ],
+    "elapsed": 22.626727499999998
+  },
+  {
+    "target": 100,
+    "mode": "standard",
+    "downloadMbps": 55.3601071158306,
+    "uploadMbps": 30.414554682560333,
+    "idleMs": 50.66879999999992,
+    "downloadLoadedMs": 101.16965000000027,
+    "uploadLoadedMs": 81.78360000000066,
+    "downloadBytes": 61865984,
+    "uploadBytes": 38210792,
+    "confidence": "limited",
+    "limitations": [
+      "Upload excludes requests without a server acknowledgement."
+    ],
+    "elapsed": 21.0707895
+  },
+  {
+    "target": 250,
+    "mode": "standard",
+    "downloadMbps": 48.251034750667515,
+    "uploadMbps": 42.884246903428505,
+    "idleMs": 60.35125000000005,
+    "downloadLoadedMs": 98.34959999999955,
+    "uploadLoadedMs": 62.291949999998906,
+    "downloadBytes": 60595141,
+    "uploadBytes": 53779260,
+    "confidence": "limited",
+    "limitations": [
+      "Upload excludes requests without a server acknowledgement."
+    ],
+    "elapsed": 22.1960122
+  },
+  {
+    "target": 500,
+    "mode": "expert",
+    "downloadMbps": 139.1952374585058,
+    "uploadMbps": 77.07553185429114,
+    "idleMs": 46.047399999999925,
+    "downloadLoadedMs": 35.723399999999856,
+    "uploadLoadedMs": 36.952149999999165,
+    "downloadBytes": 133169152,
+    "uploadBytes": 133169152,
+    "confidence": "standard",
+    "limitations": [],
+    "elapsed": 23.1703082
+  }
+]

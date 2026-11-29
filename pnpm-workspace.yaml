@@ -1,0 +1,7 @@
+packages:
+  - apps/web
+  - apps/mobile
+  - packages/*
+overrides:
+  decode-uri-component@<0.5.1: 0.5.1
+  "minimatch@>=7.0.0 <11.0.1": 11.0.1

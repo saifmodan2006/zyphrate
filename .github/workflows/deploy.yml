@@ -1,0 +1,38 @@
+name: Request a deployment
+on:
+  workflow_dispatch:
+    inputs:
+      destination:
+        description: Protected GitHub deployment environment
+        type: choice
+        options: [staging, production]
+        required: true
+      release_tag:
+        description: Previously built release tag
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  request:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.destination }}
+    steps:
+      - name: Request rollout from the configured operator
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          DEPLOY_HOOK: ${{ secrets.DEPLOY_HOOK_URL }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][a-zA-Z0-9.-]+)?$ ]]; then
+            echo "Supply a versioned release tag."
+            exit 1
+          fi
+          if [[ "$DEPLOY_HOOK" != https://* ]]; then
+            echo "Configure an HTTPS deployment hook in this environment."
+            exit 1
+          fi
+          jq -n --arg release_tag "$RELEASE_TAG" '{release_tag: $release_tag}' |
+            curl --silent --show-error --fail --max-time 20 --proto '=https' \
+              --header 'Content-Type: application/json' --data-binary @- --output /dev/null "$DEPLOY_HOOK"
+          echo "Rollout requested. Verify the tagged release and public endpoints in the deployment operator."

@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Zyphrate",
+    "slug": "zyphrate",
+    "scheme": "zyphrate",
+    "version": "0.1.0",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "plugins": ["expo-router"],
+    "android": {
+      "package": "org.zyphrate.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive.png",
+        "backgroundColor": "#080d19"
+      }
+    },
+    "ios": { "bundleIdentifier": "org.zyphrate.app", "supportsTablet": true }
+  }
+}

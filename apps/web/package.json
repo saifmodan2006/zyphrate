@@ -1,0 +1,37 @@
+{
+  "name": "@zyphrate/web",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "start": "next start",
+    "build": "next build",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@zyphrate/speedtest-sdk": "workspace:*",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "lucide-react": "^0.577.0",
+    "geist": "^1.7.0",
+    "zod": "^4.3.6",
+    "@supabase/supabase-js": "^2.107.0",
+    "recharts": "^3.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "~5.9.3",
+    "vitest": "^4",
+    "@playwright/test": "^1.59",
+    "@axe-core/playwright": "^4",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "tailwindcss": "^4.2",
+    "@tailwindcss/postcss": "^4.2"
+  }
+}
