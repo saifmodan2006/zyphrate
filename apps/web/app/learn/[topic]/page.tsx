@@ -39,7 +39,7 @@ export default async function Learn({
       </Card>
       <Card title="Try it on your connection">
         <p>
-          <Link href="/#speed-test">Run a speed test</Link> ·{' '}
+          <Link href="/speed-test">Run a speed test</Link> ·{' '}
           <Link href="/methodology">Read the measurement methodology</Link>
         </p>
       </Card>

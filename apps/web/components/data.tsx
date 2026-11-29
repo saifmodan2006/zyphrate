@@ -21,7 +21,7 @@ export function Empty() {
     <div className="panel empty">
       <strong>No matching saved measurements</strong>
       <p>Run a test to start collecting connection history.</p>
-      <Link className="primary" href="/#speed-test">
+      <Link className="primary" href="/speed-test">
         Open speed test
       </Link>
     </div>

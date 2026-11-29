@@ -1,8 +1,38 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-test('runs a genuine guest test and saves the result', async ({ page }) => {
+test('the landing page presents the platform before opening the speed test', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
+  await expect(
+    page.getByRole('heading', { name: 'Your internet. Understood.' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Start Test', exact: true }),
+  ).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await expect(page.locator('.landing-art')).toHaveCSS('animation-name', 'none');
+  const accessibility = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(accessibility.violations).toEqual([]);
+  await page.getByRole('link', { name: 'Explore features' }).click();
+  await expect(page).toHaveURL(/#features$/);
+  await expect(
+    page.getByRole('heading', { name: 'Go beyond the speed test.' }),
+  ).toBeInViewport();
+  await page.getByRole('link', { name: 'Speed test', exact: true }).click();
+  await expect(page).toHaveURL(/\/speed-test$/);
+  await expect(
+    page.getByRole('button', { name: 'Start Test', exact: true }),
+  ).toBeVisible();
+});
+
+test('runs a genuine guest test and saves the result', async ({ page }) => {
+  await page.goto('/speed-test');
   await page.getByLabel('Measurement server').selectOption('local');
   await page.getByLabel('Test mode').selectOption('saver');
   await page.getByLabel('Payload budget (MiB)').fill('2');
@@ -26,7 +56,7 @@ test('runs a genuine guest test and saves the result', async ({ page }) => {
 });
 
 test('cancels a test and leaves history empty', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/speed-test');
   await page.getByRole('button', { name: 'Start Test', exact: true }).click();
   await page.getByRole('button', { name: 'Cancel Test', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Retry Test' })).toBeVisible({
@@ -38,7 +68,7 @@ test('cancels a test and leaves history empty', async ({ page }) => {
 });
 
 test('opens the command palette with a keyboard shortcut', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/speed-test');
   await page.keyboard.press('ControlOrMeta+k');
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByRole('textbox', { name: 'Find a page' }).fill('detective');
@@ -48,14 +78,14 @@ test('opens the command palette with a keyboard shortcut', async ({ page }) => {
   ).toBeVisible();
 });
 
-test('homepage works at supported widths and passes automated accessibility checks', async ({
+test('the speed test works at supported widths and passes automated accessibility checks', async ({
   page,
 }) => {
   for (const width of [360, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/');
+    await page.goto('/speed-test');
     await expect(
-      page.getByRole('heading', { name: 'Your Internet. Understood.' }),
+      page.getByRole('heading', { name: 'Internet speed test' }),
     ).toBeVisible();
     await expect(
       page.getByRole('button', { name: 'Start Test', exact: true }),
@@ -86,7 +116,7 @@ test('handles unavailable native capability', async ({ page }) => {
 });
 
 test('requires consent before an Expert test', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/speed-test');
   await page.getByLabel('Test mode').selectOption('expert');
   await page.getByRole('button', { name: 'Start Test', exact: true }).click();
   await expect(
@@ -102,7 +132,7 @@ test('declines to run a new measurement when offline', async ({
   page,
   context,
 }) => {
-  await page.goto('/');
+  await page.goto('/speed-test');
   await context.setOffline(true);
   await expect(page.getByText(/You’re offline/)).toBeVisible();
   await page.getByRole('button', { name: 'Start Test', exact: true }).click();

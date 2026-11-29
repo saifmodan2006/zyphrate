@@ -1,216 +1,189 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import {
+  Activity,
+  ArrowDown,
+  ArrowDownLeft,
   ArrowRight,
-  ChartNoAxesCombined,
+  ArrowUpRight,
+  ChevronDown,
   Gauge,
   Radar,
   ShieldCheck,
+  TrendingUp,
 } from 'lucide-react';
-import { SpeedTest } from '../components/speed-test';
+
+const steps = [
+  ['Measure your connection', 'Run a browser test to record download, upload and HTTP latency.'],
+  ['Look into slowdowns', 'Bring a measurement into Connection Detective to see possible causes and what to check.'],
+  ['Track how it changes', 'Compare saved tests across rooms, times of day or network changes.'],
+];
+
+const questions = [
+  ['What does the speed test measure?', 'It measures how quickly your device receives and sends data and how long HTTP requests take between your device and the selected test server.'],
+  ['What is loaded latency?', 'Loaded latency is the HTTP round-trip time during a transfer. An increase over idle latency can be a sign that traffic is queueing along the connection.'],
+  ['Do I need an account?', 'You can run tests and save history in your browser as a guest. Sign in if you want to sync selected results to your account.'],
+  ['Can a browser test measure packet loss?', 'Browser HTTP requests cannot distinguish packet loss from retransmission and other transport behavior. Zyphrate’s browser test leaves packet loss unavailable.'],
+];
+
+function TestLink() {
+  return (
+    <Link className="landing-button" href="/speed-test">
+      Start speed test <ArrowUpRight size={19} aria-hidden="true" />
+    </Link>
+  );
+}
+
 export default function Home() {
   return (
-    <>
-      <section className="hero">
-        <div className="hero-text">
-          <div className="eyebrow">
-            <span /> INTERNET PERFORMANCE PLATFORM
-          </div>
-          <h1>
-            Your Internet.
-            <br />
-            <em>Understood.</em>
-          </h1>
-          <p>
-            Measure your internet speed, discover connection problems, and
-            understand your network with intelligent diagnostics.
-          </p>
-          <div className="hero-actions">
-            <a className="primary" href="#speed-test">
-              <Gauge size={17} /> Start Speed Test
-            </a>
-            <Link className="secondary" href="/tools">
-              Explore Network Tools <ArrowRight size={16} />
+    <div className="landing">
+      <a className="skip-link" href="#landing-main">Skip to content</a>
+      <header className="landing-header">
+        <div className="landing-wrap landing-header-inner">
+          <Link href="/" className="landing-brand" aria-label="Zyphrate home">
+            <Image src="/brand/logo-symbol.svg" width={34} height={34} alt="" />
+            Zyphrate
+          </Link>
+          <nav aria-label="Main navigation" className="landing-nav">
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How it works</a>
+            <Link href="/tools">Network tools</Link>
+          </nav>
+          <div className="landing-header-actions">
+            <Link className="landing-signin" href="/login">Sign in</Link>
+            <Link className="landing-nav-test" href="/speed-test">
+              Speed test <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
           </div>
         </div>
-        <div className="signal-art" aria-hidden="true">
-          <svg viewBox="0 0 460 240">
-            <defs>
-              <pattern
-                id="hero-grid"
-                width="24"
-                height="24"
-                patternUnits="userSpaceOnUse"
-              >
-                <path
-                  d="M24 0H0V24"
-                  fill="none"
-                  stroke="#6484b2"
-                  strokeOpacity=".17"
-                />
-              </pattern>
-              <radialGradient id="grid-fade">
-                <stop stopColor="white" />
-                <stop offset="1" stopColor="black" />
-              </radialGradient>
-              <mask id="hero-mask">
-                <ellipse
-                  cx="262"
-                  cy="112"
-                  rx="239"
-                  ry="128"
-                  fill="url(#grid-fade)"
-                />
-              </mask>
-              <linearGradient id="signal-color">
-                <stop stopColor="#00d9e8" stopOpacity=".09" />
-                <stop offset=".52" stopColor="#39c9ec" />
-                <stop offset="1" stopColor="#8775ff" stopOpacity=".4" />
-              </linearGradient>
-            </defs>
-            <rect
-              width="460"
-              height="240"
-              fill="url(#hero-grid)"
-              mask="url(#hero-mask)"
-            />
-            {[
-              { y: 72, d: 'M0 72H102L133 43H221L267 87H343L369 62H460' },
-              {
-                y: 130,
-                d: 'M0 130H88L120 130L164 176H207L242 140H290L337 107H460',
-              },
-              {
-                y: 194,
-                d: 'M0 194H116L153 194L196 222H264L319 160H387L416 180H460',
-              },
-            ].map((line, index) => (
-              <path
-                key={line.y}
-                d={line.d}
-                fill="none"
-                stroke="url(#signal-color)"
-                strokeWidth={[1.5, 2, 1][index]}
-              />
-            ))}
-            <path
-              d="M0 108H143l38 0 26-33 31 62 34-56 18 27H460"
-              fill="none"
-              stroke="url(#signal-color)"
-              strokeWidth="1"
-              strokeOpacity=".55"
-            />
-            {[
-              [133, 43],
-              [267, 87],
-              [164, 176],
-              [242, 140],
-              [337, 107],
-              [319, 160],
-              [387, 160],
-            ].map(([x, y], index) => (
-              <g key={x}>
-                <circle
-                  cx={x}
-                  cy={y}
-                  r="8"
-                  fill={index % 2 ? '#635bff' : '#00d9e8'}
-                  opacity=".16"
-                />
-                <circle
-                  cx={x}
-                  cy={y}
-                  r="3"
-                  fill={index % 2 ? '#9a8aff' : '#48e5ed'}
-                />
-              </g>
-            ))}
-          </svg>
-        </div>
-      </section>
-      <SpeedTest />
-      <section className="feature-section" aria-labelledby="features">
-        <div className="section-title">
-          <div>
-            <h2 id="features">Network Intelligence</h2>
-            <p>Put your connection measurements to work.</p>
+      </header>
+
+      <main id="landing-main" className="landing-wrap">
+        <section className="landing-hero" aria-labelledby="landing-title">
+          <div className="landing-hero-copy">
+            <p className="landing-kicker"><Activity size={16} aria-hidden="true" /> Network intelligence</p>
+            <h1 id="landing-title">Your internet.<br /><em>Understood.</em></h1>
+            <p className="landing-intro">
+              Measure your speed, find out what might be slowing you down, and see how your connection changes over time.
+            </p>
+            <div className="landing-hero-actions">
+              <TestLink />
+              <a className="landing-text-link" href="#features">
+                Explore features <ArrowDown size={17} aria-hidden="true" />
+              </a>
+            </div>
+            <p className="landing-guest"><ShieldCheck size={16} aria-hidden="true" /> Free to test. No account required.</p>
           </div>
-          <Link href="/tools">
-            Explore tools <ArrowRight size={15} />
-          </Link>
-        </div>
-        <div className="feature-grid">
-          <Link className="panel feature" href="/detective">
-            <span className="panel-icon violet">
-              <Radar size={20} />
-            </span>
-            <strong>Connection Detective</strong>
-            <p>
-              Find possible causes of slowdowns and latency spikes with evidence
-              from your results.
-            </p>
-            <ArrowRight size={16} />
-          </Link>
-          <Link className="panel feature" href="/analytics">
-            <span className="panel-icon cyan">
-              <ChartNoAxesCombined size={20} />
-            </span>
-            <strong>Performance Analytics</strong>
-            <p>
-              Track download, upload and latency over time with your saved
-              measurements.
-            </p>
-            <ArrowRight size={16} />
-          </Link>
-          <Link className="panel feature" href="/privacy">
-            <span className="panel-icon green">
-              <ShieldCheck size={20} />
-            </span>
-            <strong>Privacy Diagnostics</strong>
-            <p>
-              Review connection signals and understand what your browser can
-              observe.
-            </p>
-            <ArrowRight size={16} />
-          </Link>
-        </div>
-      </section>
-      <section className="feature-section faq">
-        <div className="section-title">
-          <div>
-            <h2>Understanding your results</h2>
-            <p>What each measurement says about your connection.</p>
+          <div className="landing-art" aria-hidden="true">
+            <Image className="landing-orbit" src="/brand/network-orbit.webp" width={1200} height={800}
+              sizes="(max-width: 720px) 92vw, (max-width: 1200px) 48vw, 620px" alt="" preload />
+            <div className="signal-chip signal-chip-down">
+              <span className="signal-chip-icon"><ArrowDownLeft size={20} /></span>
+              <span><strong>Download</strong><small>Transfer speed</small></span>
+            </div>
+            <div className="signal-chip signal-chip-latency">
+              <span className="signal-chip-icon"><Activity size={20} /></span>
+              <span><strong>Latency</strong><small>Response time</small></span>
+            </div>
           </div>
-          <Link href="/learn/download-speed">
-            Explore measurement guides <ArrowRight size={15} />
-          </Link>
+        </section>
+
+        <div className="landing-capabilities" aria-label="Available measurements and features">
+          <span><Gauge size={19} aria-hidden="true" /> Download &amp; upload</span>
+          <span><Activity size={19} aria-hidden="true" /> Idle &amp; loaded latency</span>
+          <span><Radar size={19} aria-hidden="true" /> Connection diagnostics</span>
+          <span><TrendingUp size={19} aria-hidden="true" /> Local test history</span>
         </div>
-        <div className="panel">
-          {[
-            [
-              'What do download and upload speed measure?',
-              'Download tracks the rate your device receives bytes from the test server. Upload uses bytes acknowledged by that server. Both are reported in megabits per second.',
-            ],
-            [
-              'What is loaded latency?',
-              'Loaded latency is the HTTP round-trip time while a transfer is active. An increase over idle latency can be a sign of queueing on the path.',
-            ],
-            [
-              'Why is packet loss unavailable?',
-              'Browser HTTP requests cannot distinguish packet loss from retransmission and other transport behavior. This browser test has no controlled packet-loss protocol.',
-            ],
-            [
-              'Where are my measurements stored?',
-              'The guest workflow saves completed tests in local browser storage. Sending a result for analysis or syncing cloud history requires a separate action.',
-            ],
-          ].map(([title, body]) => (
-            <details key={title}>
-              <summary>{title}</summary>
-              <p>{body}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-    </>
+
+        <section id="features" className="landing-section" aria-labelledby="feature-title">
+          <div className="landing-section-heading">
+            <p className="landing-kicker">Features</p>
+            <h2 id="feature-title">Go beyond the speed test.</h2>
+            <p>Find out what changed, what might be slowing you down, and what your browser can see about your connection.</p>
+            <Link className="landing-text-link" href="/tools">
+              Browse network tools <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="landing-feature-grid">
+            <Link className="landing-glass landing-feature landing-feature-main" href="/detective">
+              <span className="landing-feature-icon"><Radar size={24} aria-hidden="true" /></span>
+              <span className="landing-feature-arrow"><ArrowUpRight size={20} aria-hidden="true" /></span>
+              <div>
+                <h3>Connection Detective</h3>
+                <p>Use a real measurement to investigate slowdowns, latency spikes and other connection issues.</p>
+              </div>
+              <div className="detective-radar" aria-hidden="true"><span /><i /><b /></div>
+            </Link>
+            <Link className="landing-glass landing-feature landing-feature-analytics" href="/analytics">
+              <span className="landing-feature-icon"><TrendingUp size={22} aria-hidden="true" /></span>
+              <span className="landing-feature-arrow"><ArrowUpRight size={20} aria-hidden="true" /></span>
+              <div>
+                <h3>Performance Analytics</h3>
+                <p>Compare speed and latency across your saved tests.</p>
+              </div>
+              <div className="analytics-bars" aria-hidden="true"><i /><i /><i /><i /><i /><i /></div>
+            </Link>
+            <Link className="landing-glass landing-feature landing-feature-privacy" href="/privacy">
+              <span className="landing-feature-icon"><ShieldCheck size={22} aria-hidden="true" /></span>
+              <span className="landing-feature-arrow"><ArrowUpRight size={20} aria-hidden="true" /></span>
+              <div>
+                <h3>Privacy Diagnostics</h3>
+                <p>See which connection signals are visible to your browser.</p>
+              </div>
+            </Link>
+          </div>
+        </section>
+
+        <section id="how-it-works" className="landing-section" aria-labelledby="workflow-title">
+          <div className="landing-section-heading">
+            <p className="landing-kicker">How it works</p>
+            <h2 id="workflow-title">From a test to an answer.</h2>
+          </div>
+          <ol className="landing-steps" role="list">
+            {steps.map(([title, description], index) => (
+              <li className="landing-glass" key={title}>
+                <span className="landing-step-number" aria-hidden="true">0{index + 1}</span>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="landing-section landing-faq" aria-labelledby="faq-title">
+          <div className="landing-section-heading">
+            <h2 id="faq-title">Understand your results.</h2>
+            <Link className="landing-text-link" href="/learn/download-speed">
+              Read the measurement guides <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="landing-glass landing-questions">
+            {questions.map(([title, answer]) => (
+              <details key={title}>
+                <summary>{title}<ChevronDown size={18} aria-hidden="true" /></summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section className="landing-glass landing-bottom-cta" aria-labelledby="cta-title">
+          <h2 id="cta-title">See how your connection is doing.</h2>
+          <TestLink />
+        </section>
+      </main>
+
+      <footer className="landing-footer landing-wrap">
+        <Link href="/" className="landing-brand" aria-label="Zyphrate home">
+          <Image src="/brand/logo-symbol.svg" width={29} height={29} alt="" />
+          Zyphrate
+        </Link>
+        <nav aria-label="Footer">
+          <Link href="/methodology">Methodology</Link>
+          <Link href="/legal/privacy">Privacy</Link>
+          <Link href="/legal/terms">Terms</Link>
+        </nav>
+      </footer>
+    </div>
   );
 }

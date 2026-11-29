@@ -3,6 +3,7 @@ import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
 import { Shell } from '../components/shell';
 import './styles.css';
+import './landing.css';
 export const metadata: Metadata = {
   title: {
     default: 'Zyphrate | Internet Speed Test & Network Intelligence',

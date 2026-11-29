@@ -31,7 +31,7 @@ const groups = [
   {
     label: 'WORKSPACE',
     links: [
-      { name: 'Speed Test', href: '/', icon: Gauge },
+      { name: 'Speed Test', href: '/speed-test', icon: Gauge },
       { name: 'Dashboard', href: '/dashboard', icon: LayoutGrid },
       { name: 'Test History', href: '/history', icon: History },
       { name: 'Analytics', href: '/analytics', icon: ChartNoAxesCombined },
@@ -67,16 +67,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const links = groups.flatMap((group) => group.links);
   const current =
     links.find((link) => link.href === path)?.name ??
-    (path === '/speed-test'
-      ? 'Speed Test'
-      : path.startsWith('/results/')
+    (path.startsWith('/results/')
         ? 'Test Results'
         : (path.split('/').filter(Boolean).at(-1) || '').replaceAll('-', ' '));
-  const active = (href: string) =>
-    href === path || (href === '/' && path === '/speed-test');
+  const active = (href: string) => href === path;
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      if (dialog.current && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         if (dialog.current?.open) dialog.current.close();
         else dialog.current?.showModal();
@@ -122,6 +119,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
       localStorage.setItem('zyphrate-theme', next);
     } catch {}
   }
+  if (path === '/') return children;
+
   return (
     <div className={'app-shell' + (condensed ? ' condensed' : '')}>
       <a className="skip-link" href="#content">

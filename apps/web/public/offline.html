@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zyphrate offline</title><style>body{background:#080d19;color:#f5f7ff;font:16px system-ui;margin:32px}a{color:#37dce8}li{margin-bottom:8px}</style><h1>You’re offline</h1><p>Reconnect to run a speed test. Recent results saved in this browser are listed below.</p><ol id="history"></ol><p><a href="/">Try the speed test again</a></p><script>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zyphrate offline</title><style>body{background:#080d19;color:#f5f7ff;font:16px system-ui;margin:32px}a{color:#37dce8}li{margin-bottom:8px}</style><h1>You’re offline</h1><p>Reconnect to run a speed test. Recent results saved in this browser are listed below.</p><ol id="history"></ol><p><a href="/speed-test">Try the speed test again</a></p><script>
 const open=localStorage ? indexedDB.open('zyphrate',1) : null;
 if(open){
 open.onupgradeneeded=()=>open.result.createObjectStore('results',{keyPath:'id'});
