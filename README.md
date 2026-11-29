@@ -9,6 +9,7 @@
 <p align="center">
   <a href="https://zyphrate-saif.onrender.com/"><strong>Live demo</strong></a> ·
   <a href="#screenshots">Screenshots</a> ·
+  <a href="#downloads">Downloads</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#documentation">Documentation</a>
 </p>
@@ -34,9 +35,56 @@ Zyphrate measures download speed, upload speed, and HTTP latency between your de
 
 The [live demo](https://zyphrate-saif.onrender.com/) runs in Singapore and uses the Data Saver profile. It may take a moment to wake up after inactivity.
 
+## Downloads
+
+The [Zyphrate v0.1.0 release](https://github.com/saifmodan2006/zyphrate/releases/tag/v0.1.0) includes prebuilt Docker images for Linux x86-64 (`linux/amd64`). Use Docker in Linux-container mode with the Compose plugin and the [containerd image store](https://docs.docker.com/engine/storage/containerd/). For a native ARM build, follow the [source quick start](#quick-start).
+
+| Download | Use |
+| --- | --- |
+| [Compose file](https://github.com/saifmodan2006/zyphrate/releases/download/v0.1.0/compose.v0.1.0.yml) | Start the stack using the prebuilt images |
+| [Web image](https://github.com/saifmodan2006/zyphrate/releases/download/v0.1.0/zyphrate-web-v0.1.0-linux-amd64.tar) | Landing page and speed-test workspace |
+| [Speed engine image](https://github.com/saifmodan2006/zyphrate/releases/download/v0.1.0/zyphrate-speed-v0.1.0-linux-amd64.tar) | Download, upload, and latency measurements |
+| [Intelligence image](https://github.com/saifmodan2006/zyphrate/releases/download/v0.1.0/zyphrate-intelligence-v0.1.0-linux-amd64.tar) | Diagnostics API and database migrations |
+| [Monitoring node image](https://github.com/saifmodan2006/zyphrate/releases/download/v0.1.0/zyphrate-node-v0.1.0-linux-amd64.tar) | Optional local connection monitor |
+| [SHA-256 checksums](https://github.com/saifmodan2006/zyphrate/releases/download/v0.1.0/SHA256SUMS) | Verify the downloaded files |
+
+### Run the prebuilt images
+
+1. Save the Compose file and the web, speed engine, and intelligence archives in one folder. Open a terminal in that folder and load the images.
+
+   ```sh
+   docker image load -i zyphrate-web-v0.1.0-linux-amd64.tar
+   docker image load -i zyphrate-speed-v0.1.0-linux-amd64.tar
+   docker image load -i zyphrate-intelligence-v0.1.0-linux-amd64.tar
+   ```
+
+2. Create a plain-text `.env` file in the same folder. Add the following line and replace the example value with a strong, URL-safe password.
+
+   ```dotenv
+   POSTGRES_PASSWORD=replace-with-a-strong-url-safe-password
+   ```
+
+3. Start the stack. Docker pulls the PostgreSQL base image on first use if needed.
+
+   ```sh
+   docker compose -f compose.v0.1.0.yml up -d --no-build --wait
+   docker compose -f compose.v0.1.0.yml ps -a
+   ```
+
+4. When `migrate` shows `Exited (0)`, open [Zyphrate on localhost](http://localhost:3000/) and choose **Start speed test**. The bundled node measures the connection to your local instance.
+
+To start the optional monitor, load the monitoring node archive and enable its Compose profile.
+
+```sh
+docker image load -i zyphrate-node-v0.1.0-linux-amd64.tar
+docker compose -f compose.v0.1.0.yml --profile node up -d --no-build --wait
+```
+
+Run `docker compose -f compose.v0.1.0.yml --profile node down` to stop the stack and keep your data. For Supabase accounts or a different measurement origin, see the [self-hosting guide](docs/self-hosting.md).
+
 ## Quick start
 
-Install Git and [Docker with Docker Compose v2](https://docs.docker.com/compose/install/). Docker Desktop includes Compose on Windows and macOS. Start Docker before running the commands.
+To build from source, install Git and [Docker with the Compose plugin](https://docs.docker.com/compose/install/). Docker Desktop includes Compose on Windows and macOS. Start Docker before running the commands.
 
 1. Clone the repository.
 
