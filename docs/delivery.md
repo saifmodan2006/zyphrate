@@ -36,7 +36,7 @@ The case study used 17,278 valid observations across 48 UTC days from one public
 
 ## Verification and deployment
 
-The project runs locally with Docker Compose. Follow the [setup instructions](../README.md) to reproduce it. The [self-hosting guide](self-hosting.md) covers TLS, environment settings, database migration and the device workflow. Public hosting remains pending provider selection, production origins and credentials.
+The project runs locally with Docker Compose and has a public Render preview backed by Supabase. Follow the [setup instructions](../README.md) to reproduce the local stack. The [self-hosting guide](self-hosting.md) covers TLS, environment settings, database migration and the device workflow. [Public preview and hosted verification](public-preview.md)
 
 | Check | Observed result |
 | --- | --- |
@@ -57,7 +57,7 @@ The initial dependency audit found a high-severity transitive advisory and two m
 
 ## Remaining work
 
-- Live Supabase signup, confirmation and data operations require a configured project and allowlisted redirects. Its RLS policies were exercised on PostgreSQL using emulated identities.
+- Password sign-in, cloud history sync and RLS isolation passed with live Supabase accounts. Public email confirmations require a custom SMTP sender on the preview project.
 - The project has source and local validation for core platform workflows. Native device tests, signed mobile and desktop releases, native WiFi and gateway telemetry, and Raspberry Pi hardware validation remain pending.
 - UDP or WebRTC packet-loss measurement, QUIC benchmarking, multiple live regions and WAN traffic-shaping tests remain pending.
 - The implemented analytics, diagnostics and reporting cover the core workflow. Advanced chart families, multiple report templates, persistent survey projects, scheduled bandwidth on the monitoring node, and outbound notification integrations remain pending.

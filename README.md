@@ -4,6 +4,8 @@
 
 Zyphrate measures the connection between your device and a configured test node. Start a guest test, compare local history, investigate latency under load, or run a lightweight monitor from a desktop or always-on device.
 
+[Open the public preview](https://zyphrate-saif.onrender.com/) to run a guest test against the Singapore node.
+
 ![The Zyphrate speed-test workspace running locally](docs/screenshots/speed-test.png)
 
 ## Quick start
@@ -69,6 +71,7 @@ For browser integration, start the full local stack, run `pnpm --filter @zyphrat
 ## Documentation
 
 - [Self-hosting, private accounts and platform setup](docs/self-hosting.md)
+- [Public preview deployment and verification](docs/public-preview.md)
 - [Measurement, scoring and network benchmark methods](docs/measurement.md)
 - [Python research, evaluation and data limitations](docs/research.md)
 - [Measurement REST contract](docs/speed-api.openapi.yml) and [local intelligence OpenAPI](http://localhost:8000/docs)
